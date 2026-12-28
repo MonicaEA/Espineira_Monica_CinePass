@@ -44,17 +44,17 @@
   - Número total de reservas confirmadas y canceladas.
   - Porcentaje de ocupación por sesión y ocupación global del cine.
   - Ingresos totales recaudados (por sesión, por película y globales).
-- **Gestión de relaciones:** Asociar obligatoriamente cada sesión a una película existente (relación `1:N`), cada reserva a una sesión válida (`1:N`) y cada reserva a un usuario existente (`1:N`), controlando la integridad referencial y la disponibilidad real de butacas.
+- **Gestión de relaciones:** Asociar obligatoriamente cada sesión a una película existente (relación `1:N`), cada reserva a una sesión válida (`1:N`) y cada reserva a un usuario existente (`1:N`), con borrado en cascada (`ON DELETE CASCADE`) y control real de disponibilidad de butacas activas y aforo.
 
 ## 3. Datos principales
-- **Usuarios:** `id`, `nombre`, `email`, `telefono`, `rol` (`cliente` / `admin`), `fecha_registro`.
+- **Usuarios:** `id`, `nombre`, `email`, `telefono`, `password_hash`, `rol` (`cliente` / `admin`), `fecha_registro`.
 - **Películas:** `id`, `titulo`, `genero`, `duracion_min`, `clasificacion`, `valoracion`, `activa`.
 - **Sesiones:** `id`, `pelicula_id`, `sala`, `fecha_hora`, `precio`, `capacidad_total`.
 - **Reservas:** `id`, `sesion_id`, `usuario_id`, `butaca`, `importe_total`, `estado`, `fecha_reserva`.
 
 ## 4. Reglas de negocio
-1. No puede registrarse un usuario sin nombre o sin correo electrónico, y el `email` debe ser único (`UNIQUE`).
-2. Solo se admiten roles de usuario válidos (`cliente` o `admin`).
+1. No puede registrarse un usuario sin nombre o sin correo electrónico, y el `email` debe ser único (`UNIQUE`) y la contraseña debe almacenarse cifrada (`password_hash`, nunca en texto plano).
+2. Solo se admiten roles de usuario válidos (`cliente` o `admin`). El inicio de sesión valida `email` y contraseña contra `password_hash`, y solo un `admin` puede dar de alta nuevas cuentas `admin`.
 3. Un cliente solo puede modificar o eliminar sus propios datos y consultar o cancelar sus propias reservas; la gestión global corresponde al rol `admin`.
 4. No se puede registrar una película sin título, ni con duración menor o igual a 0 minutos.
 5. Solo se admiten clasificaciones por edades válidas (`TP`, `+7`, `+12`, `+16`, `+18`) y valoraciones entre 0 y 10.
@@ -64,5 +64,6 @@
 9. **Exclusividad de butaca:** No se puede reservar la misma butaca dos veces en la misma sesión.
 10. El importe total de la reserva se corresponde con el precio de la sesión y no puede ser negativo.
 11. Una reserva solo puede tener un estado válido (`confirmada` o `cancelada`).
-12. **Búsquedas sin resultados:** Cuando una búsqueda o un filtro no devuelva coincidencias, el sistema debe mostrar un mensaje informativo sin bloquear ni cerrar la aplicación.
+12. **Eliminación en cascada con aviso:** Las claves foráneas usan `ON DELETE CASCADE` (borrar una película elimina sus sesiones y reservas; borrar una sesión o un usuario elimina sus reservas). Antes de ejecutar un borrado, la aplicación solicita confirmación explícita advirtiendo del impacto en los datos asociados y en las estadísticas.
+13. **Búsquedas sin resultados:** Cuando una búsqueda o un filtro no devuelva coincidencias, el sistema debe mostrar un mensaje informativo sin bloquear ni cerrar la aplicación.
 
