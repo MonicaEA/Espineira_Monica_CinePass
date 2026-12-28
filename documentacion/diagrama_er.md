@@ -49,9 +49,10 @@ erDiagram
         varchar estado "confirmada o cancelada"
         timestamptz fecha_reserva "DEFAULT now"
     }
-    ```
+```
 
-    ## Cardinalidades y restricciones técnicas
+
+## Cardinalidades y restricciones técnicas
 
 | Elemento | Regla / Restricción en PostgreSQL | Motivo |
 | :--- | :--- | :--- |
