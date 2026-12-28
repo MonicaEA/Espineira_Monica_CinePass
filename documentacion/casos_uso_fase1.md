@@ -1,3 +1,4 @@
+```mermaid
 flowchart LR
     Cliente["Cliente"]
     Admin["Administrador"]
@@ -8,7 +9,7 @@ flowchart LR
         UC3(["Buscar películas y ver sesiones"])
         UC4(["Realizar reserva de butaca"])
         UC5(["Consultar / Cancelar sus reservas"])
-        
+
         UC6(["Gestionar usuarios(cliente/admin)"])
         UC7(["Gestionar películas (CRUD)"])
         UC8(["Gestionar sesiones (CRUD)"])
@@ -35,11 +36,10 @@ flowchart LR
     Admin ---> UC8
     Admin ---> UC9
 
-    
-
     %% Relaciones include y extends. Al realizar una reserva el sistema comprueba si esta libre y calcula importe(include). 
     %% extends , al aplicar filtros puede buscar películas y sesiones.
 
     UC4 -.->|"include"| UC10
     UC4 -.->|"include"| UC11
     UC12 -.->|"extend"| UC3
+```
